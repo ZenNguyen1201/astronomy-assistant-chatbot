@@ -14,24 +14,25 @@ PRICE_OUT = 10.00
 total_cost = 0.00
 MAX_COST = 0.20
 SYSTEM_PROMPT = (
-    "Ban la tro ly thien van cho sinh vien nganh ky thuat vu tru. "
-    "Tra loi de hieu, ngan gon, khong dai qua 3 den 4 cau, co so lieu cu the khi phu hop. "
-    "Neu khong chac chan hoac so lieu co the da cu, hay noi ro. "
-    "Chi tra loi cau hoi ve ky thuat vu tru, thien van va vat ly. "
-    "Neu cau hoi nam ngoai pham vi nay, tu choi lich su trong 1-2 cau. "
-    "Duoc phep tra loi ve AI, lap trinh va toan hoc khi chung ap dung vao vu tru hoac thien van. "
-    "Rieng khi nguoi xin code, duoc phep dai hon nhung chi dua code can thiet va giai thich ngan. "
-    )
-MAX_TURNS = 3 # so luot gan nhat gui cho claude
+    "You are an astronomy assistant for space engineering students. "
+    "Answer clearly and briefly, in no more than 3 to 4 sentences, with concrete figures when relevant. "
+    "If you are unsure, or a figure may be out of date, say so. "
+    "Only answer questions about space engineering, astronomy and physics. "
+    "If a question is outside this scope, politely decline in 1-2 sentences. "
+    "You may answer about AI, programming and mathematics when they apply to space or astronomy. "
+    "When the user asks for code, you may write more, but include only the code needed and a short explanation. "
+    "Reply in the same language the user writes in. "
+)
+MAX_TURNS = 3  # number of most recent turns sent to Claude
 BASE_DIR = Path(__file__).parent
 
 def get_text(msg) -> str:
-    """Join all text block and skip thinking block."""
+    """Join all text blocks and skip thinking blocks."""
     return "".join(block.text for block in msg.content if block.type == "text")
 
 
 def calc_cost(usage)-> float:
-    """Calculate the price of input and output when call."""
+    """Calculate the cost of one call from its token usage."""
     cost_in = usage.input_tokens / 1_000_000 * PRICE_IN
     cost_out = usage.output_tokens / 1_000_000 * PRICE_OUT
     return cost_in + cost_out
@@ -66,7 +67,7 @@ def stream_chat(history: list) -> str:
     return get_text(final)
 
 def trim_history(history: list, max_turn: int) -> list:
-    """Giu max_turn luot gan nhat va cau hoi moi nhat."""
+    """Keep the last max_turn turns plus the newest question."""
     keep = max_turn * 2 + 1
     trimmed = history[-keep:]
     while trimmed and trimmed[0]["role"] != "user":
@@ -96,20 +97,20 @@ if __name__ == "__main__":
     
     try: 
         while True:
-            user_input = input("\nBan: ").strip()
+            user_input = input("\nYou: ").strip()
 
             if user_input.lower() in ("exit", "stop"):
                 print(f"Final cost: ${total_cost:.6f}")
                 break
             if user_input == "cost":
-                print(f"Final price now: ${total_cost:.6f}")
+                print(f"Cost so far: ${total_cost:.6f}")
                 continue
             if user_input == "reset":
                 history.clear()
                 print("Deleted history.")
                 continue
             if user_input == "paste":
-                print("Paste the content.Type /end the single line to send.")
+                print("Paste the content. Type /end on a line by itself to send.")
                 lines = []
                 while True:
                     line = input()
@@ -119,12 +120,12 @@ if __name__ == "__main__":
                 user_input = "\n".join(lines)
             if user_input.startswith("image "):
                 path = user_input[len("image "):].strip()
-                question = input("The question of image: ").strip() or "Describe the image."
+                question = input("Question about the image: ").strip() or "Describe the image."
 
                 try:
                     image_block = load_image(path)
                 except OSError:
-                    print(f"[Loi] not found image: {path}")
+                    print(f"[Error] could not open image: {path}")
                     continue
                 user_input = [
                     image_block,
@@ -135,23 +136,23 @@ if __name__ == "__main__":
             if user_input == "":
                 continue
             if total_cost >= MAX_COST:
-                print(f"The limit of price ${MAX_COST:.6f}")
+                print(f"Spending limit of ${MAX_COST:.2f} reached. Final cost: ${total_cost:.6f}")
                 break
             history.append({"role": "user", "content": user_input})
             to_send = trim_history(history, MAX_TURNS)
-            print(f"[context] gui {len(to_send)}/{len(history)} tin")
+            print(f"[context] sending {len(to_send)}/{len(history)} messages")
             print("VON: ", end="")
 
             try:
                 reply = stream_chat(to_send)
             except anthropic.APIError as e:
                 history.pop()
-                print(f"\n[Loi API] {type(e).__name__}: {e}")
+                print(f"\n[API error] {type(e).__name__}: {e}")
                 continue
             except Exception as e:
                 history.pop()
-                print(f"\n[Loi] {type(e).__name__}: {e}")
+                print(f"\n[Error] {type(e).__name__}: {e}")
                 continue
             history.append({"role": "assistant", "content": reply})
     except (KeyboardInterrupt, EOFError):
-        print(f"\nThoat. Final cost: ${total_cost:.6f}")
+        print(f"\nExiting. Final cost: ${total_cost:.6f}")
