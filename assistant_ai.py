@@ -141,7 +141,7 @@ if __name__ == "__main__":
             history.append({"role": "user", "content": user_input})
             to_send = trim_history(history, MAX_TURNS)
             print(f"[context] sending {len(to_send)}/{len(history)} messages")
-            print("VON: ", end="")
+            print("Assistant: ", end="")
 
             try:
                 reply = stream_chat(to_send)
