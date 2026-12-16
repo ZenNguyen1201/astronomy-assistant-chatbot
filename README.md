@@ -38,6 +38,8 @@ python assistant_ai.py
 
 ## What I measured
 
+The measurements below were made with the original Vietnamese version of the system prompt. The prompt in this repository is an English translation with the same rules, plus an instruction to reply in the user's language.
+
 **Prompt length constraint.** Adding "no more than 3–4 sentences" to the system prompt cut output tokens on the same question from 694 to 539 (about 22% fewer).
 
 **Behaviour check (5 prompts).** All five behaved as intended, including a polite refusal for the off-topic question:
