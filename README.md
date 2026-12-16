@@ -4,6 +4,12 @@ A command-line assistant that answers questions about astronomy and space engine
 
 I built it while teaching myself how LLM applications work: what the API actually receives on each call, what that costs, and how to measure whether a prompt change helps.
 
+## Example session
+
+A real session with the current code: a factual question, a satellite image of a typhoon (a NASA image saved locally in `images/`, not included in the repo), an off-topic question that the assistant declines, and the `cost` command. The text is copied from the terminal; only long lines are re-wrapped to fit.
+
+![Example terminal session: a factual question, a satellite image, an off-topic question that is declined, and the cost command](demo.svg)
+
 ## Features
 
 - **Streaming answers** with time-to-first-token (TTFT) and total time logged for every reply.
@@ -69,3 +75,4 @@ The measurements below were made with the original Vietnamese version of the sys
 - `assistant_ai.py`: the assistant
 - `requirements.txt`: dependencies
 - `.env.example`: the environment variable to set (no real key)
+- `demo.svg`: the example session shown above
